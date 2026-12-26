@@ -1,0 +1,16 @@
+node_modules
+.next
+out
+.env*.local
+.DS_Store
+next-env.d.ts
+*.tsbuildinfo
+/freebuff-sites-build/
+/.open-next/
+/.wrangler/
+/.vercel/
+/cache/
+/screenshots/
+/_work/
+/_coffee_lab_src/
+/sites-static/assets/
