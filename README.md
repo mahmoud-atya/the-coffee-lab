@@ -2,8 +2,9 @@
 
 A full storefront site for **The Coffee Lab**, 34-20 31st Ave, Astoria, NY. It is a Next.js static site with a real café film in the hero, a classic printed-menu page, live offers, a cart/checkout demo and a demo staff dashboard.
 
-- **Live site:** https://costa-coffee-live-6ip0n0.freebuff.site
-- **Vercel:** https://the-coffee-lab.vercel.app (after the first Vercel deploy)
+- **Live site (Vercel):** https://the-coffee-lab-orcin.vercel.app
+- **Mirror:** https://costa-coffee-live-6ip0n0.freebuff.site
+- **Source:** https://github.com/mahmoud-atya/the-coffee-lab
 - **Staging/preview:** https://costa-coffee-live-6ip0n0-preview.freebuff.site
 
 ## What is inside
