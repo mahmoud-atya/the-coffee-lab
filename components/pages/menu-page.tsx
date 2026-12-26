@@ -38,6 +38,10 @@ export function MenuPage() {
       card.style.opacity = "1";
       card.style.transform = "none";
     });
+    document.querySelectorAll<HTMLElement>(".menu-book [data-reveal]").forEach((block) => {
+      block.style.opacity = "1";
+      block.style.transform = "none";
+    });
   }, [chapter, normalized]);
 
   const chapters = MENU_CATEGORIES.filter((cat) => chapter === "all" || cat === chapter);

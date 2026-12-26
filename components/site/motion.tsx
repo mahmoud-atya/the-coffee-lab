@@ -129,15 +129,19 @@ export function MotionRoot() {
         }
       }
 
-      /* Classic menu rows: reveal in batches as each chapter enters the viewport. */
+      /* Product cards: fade up in batches as they enter the viewport.
+         They are never pre-hidden, so a missed trigger can never leave a card invisible. */
       const menuItems = gsap.utils.toArray<HTMLElement>("[data-menu-item]");
       if (menuItems.length) {
-        gsap.set(menuItems, { opacity: 0, y: 22 });
         ScrollTrigger.batch(menuItems, {
           start: "top 94%",
           once: true,
           onEnter: (batch) => {
-            gsap.to(batch, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out", stagger: 0.045, clearProps: "transform" });
+            gsap.fromTo(
+              batch,
+              { opacity: 0, y: 22 },
+              { opacity: 1, y: 0, duration: 0.7, ease: "power3.out", stagger: 0.045, clearProps: "opacity,transform" },
+            );
           },
         });
       }
