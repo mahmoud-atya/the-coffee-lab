@@ -14,3 +14,5 @@ next-env.d.ts
 /_work/
 /_coffee_lab_src/
 /sites-static/assets/
+.vercel
+.env*
