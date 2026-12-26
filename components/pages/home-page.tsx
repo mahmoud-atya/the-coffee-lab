@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { ArrowRight, ArrowUpRight, CalendarCheck, Clock, MapPin, Phone, Star } from "lucide-react";
 import { WhatsAppIcon } from "@/components/ui/icons";
 import { OfferCard } from "@/components/ui/offer-card";
+import { MenuCard } from "@/components/ui/menu-card";
 import { Marquee } from "@/components/ui/marquee";
 import { useBagUI } from "@/components/site/cart-ui";
 import { useLab } from "@/components/store-provider";
@@ -510,25 +511,9 @@ export function HomePage() {
             ))}
           </div>
 
-          <div className="menu-items is-dark" key={tab}>
+          <div className="menu-grid menu-grid-dark" key={tab}>
             {tabItems.map((item) => (
-              <Link key={item.id} href={dishHref(item)} className={`menu-item ${item.available ? "" : "sold-out"}`}>
-                <span className="menu-thumb">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={item.image} alt={item.name} loading="lazy" decoding="async" />
-                </span>
-                <span className="menu-item-body">
-                  <span className="menu-item-line">
-                    <span className="menu-item-name">{item.name}</span>
-                    <span className="menu-dots" aria-hidden="true" />
-                    <span className="menu-item-price">{money(item.price)}</span>
-                  </span>
-                  <span className="menu-item-desc">
-                    {item.description}
-                    {item.tag ? <em className="menu-item-tag"> · {item.tag}</em> : null}
-                  </span>
-                </span>
-              </Link>
+              <MenuCard key={item.id} item={item} tone="dark" />
             ))}
           </div>
 

@@ -1,16 +1,20 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Search, X } from "lucide-react";
 import { useLab } from "@/components/store-provider";
-import { dishHref } from "@/lib/data/dish";
-import { CATEGORY_META, MENU_CATEGORIES, money, slugify } from "@/lib/site";
-import type { MenuItem } from "@/lib/types";
+import { MenuCard } from "@/components/ui/menu-card";
+import { CATEGORY_META, MENU_CATEGORIES, slugify } from "@/lib/site";
+import type { MenuCategory } from "@/lib/types";
+
+type Chapter = "all" | MenuCategory;
 
 export function MenuPage() {
   const { state } = useLab();
   const [query, setQuery] = useState("");
+  const [chapter, setChapter] = useState<Chapter>("all");
+  const firstRender = useRef(true);
 
   const normalized = query.trim().toLowerCase();
   const results = useMemo(() => {
@@ -23,7 +27,22 @@ export function MenuPage() {
     );
   }, [state.menu, normalized]);
 
+  /* After a filter or search change, show the cards that are in the page right away.
+     The scroll reveal already ran for the old list, so new cards must not stay hidden. */
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    document.querySelectorAll<HTMLElement>(".menu-card").forEach((card) => {
+      card.style.opacity = "1";
+      card.style.transform = "none";
+    });
+  }, [chapter, normalized]);
+
+  const chapters = MENU_CATEGORIES.filter((cat) => chapter === "all" || cat === chapter);
   const totalItems = state.menu.length;
+  const countFor = (cat: MenuCategory) => state.menu.filter((item) => item.category === cat).length;
 
   return (
     <>
@@ -73,6 +92,36 @@ export function MenuPage() {
       {/* ── The menu ─────────────────────────────────────────── */}
       <section className="sec menu-sec">
         <div className="wrap">
+          <div className="menu-filter-bar" role="tablist" aria-label="Filter the menu by chapter">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={chapter === "all"}
+              className={`menu-filter ${chapter === "all" ? "is-active" : ""}`}
+              onClick={(event) => {
+                setChapter("all");
+                event.currentTarget.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+              }}
+            >
+              Everything <span>{totalItems}</span>
+            </button>
+            {MENU_CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                role="tab"
+                aria-selected={chapter === cat}
+                className={`menu-filter ${chapter === cat ? "is-active" : ""}`}
+                onClick={(event) => {
+                  setChapter(cat);
+                  event.currentTarget.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+                }}
+              >
+                {cat} <span>{countFor(cat)}</span>
+              </button>
+            ))}
+          </div>
+
           {normalized ? (
             <div className="menu-results">
               <p className="menu-results-count">
@@ -83,16 +132,16 @@ export function MenuPage() {
                   Nothing on the menu matches that search. Try &ldquo;matcha&rdquo;, &ldquo;croissant&rdquo; or &ldquo;latte&rdquo;.
                 </div>
               ) : (
-                <div className="menu-items">
+                <div className="menu-grid">
                   {results.map((item) => (
-                    <MenuItemRow key={item.id} item={item} />
+                    <MenuCard key={item.id} item={item} />
                   ))}
                 </div>
               )}
             </div>
           ) : (
             <div className="menu-book">
-              {MENU_CATEGORIES.map((cat) => {
+              {chapters.map((cat) => {
                 const meta = CATEGORY_META[cat];
                 const items = state.menu.filter((item) => item.category === cat);
                 return (
@@ -104,9 +153,9 @@ export function MenuPage() {
                         <em>{meta.blurb}</em>
                       </p>
                     </header>
-                    <div className="menu-items">
+                    <div className="menu-grid">
                       {items.map((item) => (
-                        <MenuItemRow key={item.id} item={item} />
+                        <MenuCard key={item.id} item={item} />
                       ))}
                     </div>
                   </section>
@@ -143,28 +192,5 @@ export function MenuPage() {
         </div>
       </section>
     </>
-  );
-}
-
-function MenuItemRow({ item }: { item: MenuItem }) {
-  return (
-    <Link href={dishHref(item)} className={`menu-item ${item.available ? "" : "sold-out"}`} data-menu-item>
-      <span className="menu-thumb">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={item.image} alt="" loading="lazy" decoding="async" />
-      </span>
-      <span className="menu-item-body">
-        <span className="menu-item-line">
-          <span className="menu-item-name">
-            {item.name}
-            {item.tag && <em className="menu-item-badge">{item.tag}</em>}
-            {!item.available && <em className="menu-item-badge">Sold out</em>}
-          </span>
-          <span className="menu-dots" aria-hidden="true" />
-          <span className="menu-item-price">{money(item.price)}</span>
-        </span>
-        <span className="menu-item-desc">{item.description}</span>
-      </span>
-    </Link>
   );
 }
